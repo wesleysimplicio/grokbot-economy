@@ -2,8 +2,9 @@
 name: grokbot-economy
 description: >-
   Use at the start of any task, before opening the browser or computer use,
-  before repeating a task a 2nd time, before processing a batch, and when
-  writing messages to other bots. Do the work through the cheapest ready-made,
+  before repeating a task a 2nd time, before processing a batch, when creating
+  or auditing routines, when choosing a model or delegating to subagents, and
+  when writing messages to other bots. Do the work through the cheapest ready-made,
   deterministic path (script/CLI > MCP > plugin > API > browse CLI > computer
   use) to spend fewer tokens and less money.
 ---
@@ -86,6 +87,9 @@ If one of these does not exist on the box yet, use the next rung of the ladder a
 - Do not re-read what you already read in this task. Note the fact and move on.
 - No `sleep`/polling loops. Run in the background and wait for the completion notice (`AwaitShell` only when blocked).
 - Command output: filter it (`--jq`, `rg`, `tail` of the error log); do not pull whole logs into context.
+- Large outputs (logs, JSON dumps, transcripts) go to a file or a local SQLite/index; the context carries only the path and a 1–3 line summary.
+- Big codebases: use an index or code graph (or a short `ARCHITECTURE.md` map) so the agent reads only the relevant files instead of searching every time.
+- Keep long sessions lean: summarize and start fresh when context gets big instead of dragging the whole history; do not default to the largest context window.
 
 ## 7. Cheap browser (when there is no other way)
 
@@ -158,6 +162,19 @@ If one of these does not exist on the box yet, use the next rung of the ladder a
 - Mechanical task (rename, record, run a batch, format) → low effort / cheap model.
 - High effort only for judgment: approval, new copy, exceptions, legal decisions.
 - Long work (render, batch, big upload) → background or subagent; do not hold the turn waiting.
+- Default model: do not leave the most expensive "fast" / huge-context variant as the default. Pick a standard-context, non-fast model for code, and a cheap model (e.g. Composer-class) for routines and mechanical work; reserve the top model for large planning.
+- Subagent limits: a cheap-model subagent does not spawn other subagents; max delegation depth is 2; a subagent that needs a stronger model returns to its parent instead of escalating on its own.
+- Terse output: replies, reports and bot-to-bot messages use a compact "caveman" style (no preamble, no recap, no restating the question). Full prose only when the human asked for an explanation.
+
+## 14b. Routines: events, not polling
+
+- Audit every routine, schedule and heartbeat periodically: how often it runs, how many runs did nothing, tokens per run, duplicates, loops and retries.
+- Replace scheduled polling ("check every N minutes if X happened") with a native event trigger (Gmail, Slack, GitHub, webhook, payment, reply) or an event_source poll that only wakes the agent on change.
+- Keep a cron only when the time itself is the point (daily digest at 9 am, reminder at a fixed hour).
+- A routine whose prompt says "stay quiet when nothing changed" ends silently on unchanged runs.
+- Pause or delete expired one-off routines and routines that keep failing.
+- Show the audit plan to the owner before changing routines owned by other people or bots.
+- Anything that repeats every week becomes a routine (or a script), so the bot acts alone and only calls a human when needed.
 
 ## 15. Metric
 
@@ -184,6 +201,9 @@ Review the summary: if `computer-use` or `browse` dominate, a script is missing 
 - Long bot-to-bot messages repeating context; empty acks.
 - Doing the same thing by hand for the 3rd time.
 - An expensive model/high effort for a mechanical task.
+- Scheduled polling where an event trigger exists; routines that run and find nothing most of the time.
+- Leaving the "fast" / largest-context model as the default for everything.
+- Long, explanatory replies when a 2-line answer does the job.
 - Insisting on a site that blocked you (or trying to evade anti-bot) instead of using the official API or calling a human.
 
 ## 17. Decision flow

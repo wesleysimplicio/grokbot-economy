@@ -8,6 +8,15 @@ There are no releases yet; everything lives under `[Unreleased]`, grouped by dat
 
 ## [Unreleased]
 
+### Added (2026-12-10)
+- `SKILL.md` new section 14b "Routines: events, not polling": audit routines, schedules and heartbeats; replace scheduled polling with native event triggers where one exists; keep cron only when the time itself is the point; end silently on unchanged runs; pause expired or failing routines; show the plan to the owner before changing other people's or bots' routines; turn weekly repeats into a routine or script. Why: a routine that runs on a schedule and finds nothing still spends tokens on every run. Estimated savings: not measured; sources claim savings proportional to the number of no-op runs avoided.
+- `SKILL.md` section 14: default model guidance (no "fast" / largest-context variant as the default; cheap model for routines and mechanical work; top model only for large planning), subagent limits (cheap-model subagents do not spawn subagents, max delegation depth 2, return to the parent instead of escalating), and terse "caveman" output for replies, reports and bot-to-bot messages. Why: model choice and nested delegation multiply token use. Estimated savings (claimed by sources, not verified): about 3x fewer tokens with a standard-context non-fast model instead of the "fast" 500K default, about 9x cheaper with a Composer-class model, about 70-75% fewer output tokens with terse replies.
+- `SKILL.md` section 6: large outputs go to a file or local index with only the path and a short summary in context; use a code index/graph or a short `ARCHITECTURE.md` map for big codebases; keep long sessions lean and do not default to the largest context window. Estimated savings (claimed by sources, not verified): roughly 57% to 98% fewer tokens on code navigation, logs and large outputs with indexing and output sandboxing tools.
+- `SKILL.md` section 16: three new anti-patterns (scheduled polling where an event trigger exists, "fast" / largest-context model as the default, long explanatory replies when two lines are enough).
+
+### Changed (2026-12-10)
+- `SKILL.md` description: the skill now also loads when creating or auditing routines, and when choosing a model or delegating to subagents.
+
 ### Changed (2026-10-02, after QA review)
 - Captcha / anti-bot block now always means "stop and hand off to a human, or use the official API" (SKILL.md cost ladder, pre-browser checklist, tool table, decision flowchart, all READMEs, `checklists/before-browser.md`). Why: the old wording could be read as "use computer use to get past a captcha", which contradicted the no-bypass rule. Computer use stays for sign-ins (a human completes 2FA), exceptions, and UIs with no API or scriptable DOM.
 - Internal script, file and item names replaced with generic ones (`queue.py next --country`, `record_step.py`, `board.py`, `google_api.py`, `video-cli`, `qa.sh`, `FINAL-COMMAND.md`, quota-lock file, script cards, `<ITEM_ID>`). Why: public repo; no names from the real operation.
